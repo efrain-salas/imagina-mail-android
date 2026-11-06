@@ -21,9 +21,11 @@
          is read only (IMAGINA.md, «Cambios en ficheros de Thunderbird») -->
     <bool name="sender_addresses_editable">false</bool>
     <!-- The signature of each mailbox is Imagina's: it comes with the mailbox from the devices API and the person
-         changes it in «Mi cuenta», so in the composition defaults it is read only, with a note that says so
-         (signature_managed_notice, in strings.xml; IMAGINA.md, «Cambios en ficheros de Thunderbird») -->
+         changes it in the webmail settings (Settings › Signature), so in the composition defaults it is read only,
+         with a note that says so and links there (signature_managed_notice in strings.xml and signature_managed_url
+         here; IMAGINA.md, «Cambios en ficheros de Thunderbird») -->
     <bool name="signature_editable">false</bool>
+    <string name="signature_managed_url" translatable="false">https://mail.imagina.build/settings/signature</string>
     <!-- The typefaces of Imagina's design system that the app bundles (res/font, imagina/brand/fonts/OFL.txt), in the
          libraries of «About» (IMAGINA.md, «Tipografía») -->
     <!-- No IMAP push from the phone: new mail comes with Imagina's notices (IMAGINA.md, «Notificaciones»), so the

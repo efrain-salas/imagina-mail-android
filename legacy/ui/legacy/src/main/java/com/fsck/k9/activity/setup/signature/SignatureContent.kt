@@ -23,6 +23,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.fsck.k9.activity.account.identity.LegacyIdentitySignatureWebViewConfigurator
@@ -54,14 +60,31 @@ internal fun SignatureContent(
     // Imagina (IMAGINA.md): a white-label app whose signature is managed elsewhere makes it read only and says so
     val isEditable = booleanResource(id = R.bool.signature_editable)
     val managedNotice = stringResource(R.string.signature_managed_notice)
+    val managedUrl = stringResource(R.string.signature_managed_url)
 
     Column(
         verticalArrangement = Arrangement.spacedBy(BoltTheme.spacings.default),
         modifier = modifier,
     ) {
         if (managedNotice.isNotEmpty()) {
+            val linkColor = BoltTheme.colors.primary
             TextLabelSmall(
-                text = managedNotice,
+                text = buildAnnotatedString {
+                    if (managedUrl.isEmpty()) {
+                        append(managedNotice)
+                    } else {
+                        withStyle(
+                            style = SpanStyle(
+                                color = linkColor,
+                                textDecoration = TextDecoration.Underline,
+                            ),
+                        ) {
+                            withLink(LinkAnnotation.Url(url = managedUrl)) {
+                                append(managedNotice)
+                            }
+                        }
+                    }
+                },
                 modifier = Modifier.padding(horizontal = BoltTheme.spacings.double),
             )
         }
