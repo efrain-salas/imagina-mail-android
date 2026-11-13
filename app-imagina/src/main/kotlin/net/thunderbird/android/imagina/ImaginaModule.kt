@@ -29,13 +29,16 @@ val imaginaModule = module {
     // The mail filter's hold folder is never listed, synced, pushed or notified (the IMAP backend factory reads the
     // set, IMAGINA.md), and a copy synced by an older version is removed on start
     single(named("HiddenImapFolders")) { ImaginaHoldFolders.parse(BuildConfig.IMAGINA_HOLD_FOLDERS) }
+    single<ImaginaHoldFolderAccounts> {
+        ThunderbirdImaginaHoldFolderAccounts(
+            preferences = get(),
+            folderRepository = get(),
+            messagingController = get(),
+        )
+    }
     single {
         ImaginaHoldFolderCleanup(
-            accounts = ThunderbirdImaginaHoldFolderAccounts(
-                preferences = get(),
-                folderRepository = get(),
-                messagingController = get(),
-            ),
+            accounts = get(),
             holdFolders = get(named("HiddenImapFolders")),
             logger = get(),
         )

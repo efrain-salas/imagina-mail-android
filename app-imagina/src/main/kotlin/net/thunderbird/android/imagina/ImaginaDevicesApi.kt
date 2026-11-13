@@ -244,7 +244,10 @@ class HttpImaginaDevicesApi(
 
     private companion object {
         const val MAX_DEVICE_NAME_LENGTH = 80
-        const val TIMEOUT_MILLIS = 20_000
+
+        // Registering asks Migadu for an identity of every mailbox while the app waits: Imagina stops after about
+        // 40 seconds and leaves the rest to the next refresh, so a minute covers it
+        const val TIMEOUT_MILLIS = 60_000
         val HTTP_SUCCESS = 200..299
     }
 }
