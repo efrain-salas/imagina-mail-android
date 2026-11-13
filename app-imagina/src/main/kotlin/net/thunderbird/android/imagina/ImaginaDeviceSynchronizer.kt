@@ -11,6 +11,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.thunderbird.core.logging.Logger
 
+/**
+ * The accounts set up by signing in with Imagina: [firstAccountUuid] and how many there are ([accountCount]).
+ * With several, the app opens the unified inbox ([accountToOpen] is `null`); with one, that account's inbox.
+ */
+data class ImaginaConnected(val firstAccountUuid: String, val accountCount: Int) {
+    val accountToOpen: String? get() = firstAccountUuid.takeIf { accountCount == 1 }
+}
+
 sealed interface ImaginaSyncResult {
     /** This phone is not connected to Imagina. */
     data object NotConnected : ImaginaSyncResult
@@ -59,14 +67,14 @@ class ImaginaDeviceSynchronizer(
      * The person has just signed in with Imagina ([authorizationState]): registers this phone if it
      * is not connected (or Imagina revoked it) and sets the accounts of their mailboxes up.
      *
-     * @return the uuid of the account to show first.
+     * @return the accounts it set up: the first one and how many there are.
      * @throws ImaginaException when it could not be done; nothing is left half-registered.
      */
     @Suppress("TooGenericExceptionCaught")
     suspend fun connect(
         authorizationState: AuthorizationState,
         deviceName: String = defaultDeviceName(),
-    ): String {
+    ): ImaginaConnected {
         return withContext(dispatcher) {
             mutex.withLock {
                 try {
@@ -79,7 +87,7 @@ class ImaginaDeviceSynchronizer(
         }
     }
 
-    private suspend fun connectLocked(authorizationState: AuthorizationState, deviceName: String): String {
+    private suspend fun connectLocked(authorizationState: AuthorizationState, deviceName: String): ImaginaConnected {
         pruneAccountsRemovedByThePerson()
         session.signedIn(authorizationState)
         val accessToken = session.accessToken()
@@ -95,8 +103,10 @@ class ImaginaDeviceSynchronizer(
         registerPushWithoutFailing(accessToken)
         scheduler.schedule()
 
-        return store.accounts.firstOrNull { localAccounts.exists(it.uuid) }?.uuid
-            ?: throw ImaginaNoMailboxesException()
+        val accounts = store.accounts.filter { localAccounts.exists(it.uuid) }
+        val first = accounts.firstOrNull() ?: throw ImaginaNoMailboxesException()
+
+        return ImaginaConnected(firstAccountUuid = first.uuid, accountCount = accounts.size)
     }
 
     /** Nothing to keep up to date: forget the sign-in too. Accounts without a valid device: offer to sign in. */

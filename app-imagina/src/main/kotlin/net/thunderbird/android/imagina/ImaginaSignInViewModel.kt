@@ -52,9 +52,9 @@ class ImaginaSignInViewModel(
     private val oAuthIntents = Channel<Intent>(Channel.BUFFERED)
     val launchOAuth = oAuthIntents.receiveAsFlow()
 
-    private val signedInAccounts = Channel<String>(Channel.BUFFERED)
+    private val signedInAccounts = Channel<ImaginaConnected>(Channel.BUFFERED)
 
-    /** The uuid of the account to show first, once the person is signed in and the accounts are set up. */
+    /** The accounts set up, once the person is signed in: the first one and how many there are. */
     val accountCreated = signedInAccounts.receiveAsFlow()
 
     init {

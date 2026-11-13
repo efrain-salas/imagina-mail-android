@@ -68,11 +68,32 @@ class ImaginaDeviceSynchronizerTest {
         assertThat(session.signedInWith).isEqualTo(authorizationState)
         assertThat(localAccounts.accounts.values.map { it.address })
             .containsExactly("ana@casapepe.com", "info@casapepe.com")
-        assertThat(firstAccount).isEqualTo(localAccounts.uuidOf("ana@casapepe.com"))
+        assertThat(firstAccount.firstAccountUuid).isEqualTo(localAccounts.uuidOf("ana@casapepe.com"))
         assertThat(store.deviceId).isEqualTo(DEVICE_ID)
         assertThat(store.accounts.map { it.address }).containsExactly("ana@casapepe.com", "info@casapepe.com")
         assertThat(store.lastSyncAt).isEqualTo(NOW)
         assertThat(scheduler.scheduled).isEqualTo(1)
+    }
+
+    @Test
+    fun `connect with one account opens its inbox`() = runTest {
+        registers(mailbox("ana@casapepe.com"))
+
+        val connected = synchronizer().connect(authorizationState, DEVICE_NAME)
+
+        assertThat(connected.accountCount).isEqualTo(1)
+        assertThat(connected.accountToOpen).isEqualTo(localAccounts.uuidOf("ana@casapepe.com"))
+    }
+
+    @Test
+    fun `connect with several accounts opens the unified inbox`() = runTest {
+        registers(mailbox("ana@casapepe.com"), mailbox("info@casapepe.com"), mailbox("ana@cafe.es"))
+
+        val connected = synchronizer().connect(authorizationState, DEVICE_NAME)
+
+        assertThat(connected.accountCount).isEqualTo(3)
+        assertThat(connected.accountToOpen).isNull()
+        assertThat(connected.firstAccountUuid).isEqualTo(localAccounts.uuidOf("ana@casapepe.com"))
     }
 
     @Test
@@ -152,7 +173,7 @@ class ImaginaDeviceSynchronizerTest {
         assertThat(api.registeredNames).isEmpty()
         assertThat(api.statusRequests).isEqualTo(1)
         assertThat(api.refreshRequests).isEqualTo(0)
-        assertThat(result).isEqualTo(firstAccount)
+        assertThat(result.firstAccountUuid).isEqualTo(firstAccount)
         assertThat(localAccounts.accounts.size).isEqualTo(1)
     }
 

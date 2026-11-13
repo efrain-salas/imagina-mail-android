@@ -41,13 +41,13 @@ import org.koin.compose.viewmodel.koinViewModel
  * The first screen of Imagina Mail: a single «Entrar con Imagina» button. Also what the person sees
  * instead of a password field when the credential of a mailbox stops working.
  *
- * @param onSignedIn the sign-in worked and the accounts are set up; gets the uuid of the account to show first.
+ * @param onSignedIn the sign-in worked and the accounts are set up; gets the first one and how many there are.
  * @param onDismiss the person gave up ([ImaginaSignInMode.Reconnect] only).
  */
 @Composable
 fun ImaginaSignInScreen(
     mode: ImaginaSignInMode,
-    onSignedIn: (accountUuid: String) -> Unit,
+    onSignedIn: (connected: ImaginaConnected) -> Unit,
     modifier: Modifier = Modifier,
     onDismiss: () -> Unit = {},
     viewModel: ImaginaSignInViewModel = koinViewModel(),

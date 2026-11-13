@@ -27,7 +27,7 @@ import net.thunderbird.feature.thundermail.navigation.ThundermailRoute.Companion
 
 /**
  * The first screen of the app (Thunderbird has a welcome with its and Mozilla's logos and texts):
- * «Entrar con Imagina», then the permissions step, then the inbox.
+ * «Entrar con Imagina», then the permissions step, then the inbox: the unified one with several accounts.
  */
 class ImaginaOnboardingNavigation : OnboardingNavigation {
     override fun registerRoutes(
@@ -38,20 +38,27 @@ class ImaginaOnboardingNavigation : OnboardingNavigation {
         navGraphBuilder.deepLinkComposable<OnboardingRoute.Onboarding>(
             basePath = OnboardingRoute.Onboarding.BASE_PATH,
         ) {
-            ImaginaOnboarding(onFinish = { accountUuid -> onFinish(OnboardingRoute.Onboarding(accountUuid)) })
+            // With several accounts the launcher opens the unified inbox (no account), with one that account's inbox
+            ImaginaOnboarding(onFinish = { accountToOpen -> onFinish(OnboardingRoute.Onboarding(accountToOpen)) })
         }
     }
 }
 
 @Composable
-private fun ImaginaOnboarding(onFinish: (accountUuid: String) -> Unit) {
-    var accountUuid by rememberSaveable { mutableStateOf<String?>(null) }
+private fun ImaginaOnboarding(onFinish: (accountToOpen: String?) -> Unit) {
+    var isSignedIn by rememberSaveable { mutableStateOf(false) }
+    var accountToOpen by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val signedInAccountUuid = accountUuid
-    if (signedInAccountUuid == null) {
-        ImaginaSignInScreen(mode = ImaginaSignInMode.Onboarding, onSignedIn = { accountUuid = it })
+    if (!isSignedIn) {
+        ImaginaSignInScreen(
+            mode = ImaginaSignInMode.Onboarding,
+            onSignedIn = {
+                accountToOpen = it.accountToOpen
+                isSignedIn = true
+            },
+        )
     } else {
-        PermissionsScreen(onNext = { onFinish(signedInAccountUuid) })
+        PermissionsScreen(onNext = { onFinish(accountToOpen) })
     }
 }
 
@@ -114,7 +121,7 @@ class ImaginaNavigation : ThundermailNavigation {
             deepLinkComposable<ThundermailRoute.AddAccount>(basePath = ThundermailRoute.THUNDERMAIL_ADD_ACCOUNT_ROUTE) {
                 ImaginaSignInScreen(
                     mode = ImaginaSignInMode.Onboarding,
-                    onSignedIn = { accountUuid -> onFinish(ThundermailRoute.Permissions(accountUuid)) },
+                    onSignedIn = { onFinish(ThundermailRoute.Permissions(it.firstAccountUuid)) },
                 )
             }
 
@@ -123,7 +130,7 @@ class ImaginaNavigation : ThundermailNavigation {
             ) {
                 ImaginaSignInScreen(
                     mode = ImaginaSignInMode.Onboarding,
-                    onSignedIn = { accountUuid -> onFinish(ThundermailRoute.Permissions(accountUuid)) },
+                    onSignedIn = { onFinish(ThundermailRoute.Permissions(it.firstAccountUuid)) },
                 )
             }
 
