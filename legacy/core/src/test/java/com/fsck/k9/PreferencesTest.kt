@@ -9,6 +9,7 @@ import com.fsck.k9.mail.ServerSettings
 import kotlin.test.Test
 import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID_OTHER_RAW
 import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID_RAW
+import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.UNASSIGNED_ACCOUNT_NUMBER
 import net.thunderbird.core.android.account.LegacyAccountDto
 import net.thunderbird.core.android.preferences.TestStoragePersister
 import net.thunderbird.core.logging.Logger
@@ -74,6 +75,17 @@ class PreferencesTest {
 
         val currentAccountOne = preferences.getAccount(ACCOUNT_ID_RAW)!!
         assertThat(currentAccountOne.name).isEqualTo("New name")
+    }
+
+    @Test
+    fun `an account still being created is kept when another account is saved`() {
+        createAndSaveAccount(ACCOUNT_ID_OTHER_RAW)
+        // As DefaultAccountDefaultsProvider leaves it until the account is saved
+        val newAccount = preferences.newAccount(ACCOUNT_ID_RAW).apply { accountNumber = UNASSIGNED_ACCOUNT_NUMBER }
+
+        preferences.saveAccount(preferences.getAccount(ACCOUNT_ID_OTHER_RAW)!!)
+
+        assertThat(preferences.getAccount(ACCOUNT_ID_RAW)).isSameInstanceAs(newAccount)
     }
 
     private fun createAccount(accountId: String): LegacyAccountDto {

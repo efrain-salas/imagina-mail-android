@@ -103,12 +103,17 @@ class Preferences internal constructor(
                 }
             }
 
-            newAccount?.takeIf { it.accountNumber != -1 }?.let { newAccount ->
+            // An account still being created (not saved yet, so without a number) stays while another account is
+            // saved, or creating it fails when it is looked up (Imagina Mail creates several accounts at once while
+            // the first ones already sync)
+            newAccount?.let { newAccount ->
                 accounts[newAccount.uuid] = newAccount
                 if (newAccount !in accountsInOrder) {
                     accountsInOrder.add(newAccount)
                 }
-                this.newAccount = null
+                if (newAccount.accountNumber != UNASSIGNED_ACCOUNT_NUMBER) {
+                    this.newAccount = null
+                }
             }
 
             this.accountsMap = accounts
