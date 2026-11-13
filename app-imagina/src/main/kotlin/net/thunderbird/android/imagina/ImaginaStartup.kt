@@ -22,7 +22,8 @@ import net.thunderbird.core.android.account.AccountRemovedListener
  *   Firebase token of the phone when it does not have it,
  * - the offer to «Entrar con Imagina» again when the last sync lost its sign-in,
  * - «Entrar con Imagina» in place of an inbox left without accounts (Imagina revoked the phone),
- * - the disconnection of the phone when its last Imagina account is removed.
+ * - the disconnection of the phone when its last Imagina account is removed,
+ * - the removal of the mail filter's hold folder from an account that synced it before the app hid it.
  */
 class ImaginaStartup(
     private val application: Application,
@@ -31,6 +32,7 @@ class ImaginaStartup(
     private val scheduler: ImaginaSyncScheduler,
     private val push: ImaginaPushRegistrar,
     private val preferences: Preferences,
+    private val holdFolders: ImaginaHoldFolderCleanup,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
@@ -45,6 +47,7 @@ class ImaginaStartup(
         )
         application.registerActivityLifecycleCallbacks(ReconnectOffer(store))
         application.registerActivityLifecycleCallbacks(signInWithoutAccounts)
+        scope.launch { holdFolders.removeSyncedHoldFolders() }
 
         if (store.isConnected) {
             scheduler.schedule()

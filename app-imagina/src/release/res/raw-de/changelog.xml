@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The translation of changelog_master.xml (ckChangeLog shows, for each versioncode, the release of this file
+    in place of the master's). Releases missing here show in English.
+-->
+<changelog>
+    <release version="24.0-imagina" versioncode="3301" date="2026-11-13">
+        <change>Geändert: Der Ordner, in dem der Mailfilter von Imagina neue E-Mails bis zur Prüfung zurückhält, „Z Quarantine“, wird nicht mehr angezeigt, synchronisiert oder gemeldet</change>
+    </release>
+</changelog>

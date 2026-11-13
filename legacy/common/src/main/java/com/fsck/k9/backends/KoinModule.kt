@@ -33,6 +33,7 @@ val backendsModule = module {
             clientInfoAppName = get(named("ClientInfoAppName")),
             clientInfoAppVersion = get(named("ClientInfoAppVersion")),
             smtpHelloName = smtpHelloName(),
+            hiddenFolderServerIds = hiddenImapFolders(),
         )
     }
     single<SystemAlarmManager> { AndroidAlarmManager(context = get(), alarmManager = get()) }
@@ -53,3 +54,9 @@ val backendsModule = module {
  * `SmtpHelloName`; Thunderbird and K-9 Mail do not and keep [SMTP_HELLO_NAME].
  */
 private fun Scope.smtpHelloName(): String = getOrNull(named("SmtpHelloName")) ?: SMTP_HELLO_NAME
+
+/**
+ * IMAP folders the app never lists (see `ImapStoreConfig.hiddenFolderServerIds`). Imagina Mail (IMAGINA.md) declares a
+ * set named `HiddenImapFolders` with its mail filter's hold folder; Thunderbird and K-9 Mail do not and list them all.
+ */
+private fun Scope.hiddenImapFolders(): Set<String> = getOrNull(named("HiddenImapFolders")) ?: emptySet()

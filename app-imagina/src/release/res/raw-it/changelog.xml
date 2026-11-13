@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The translation of changelog_master.xml (ckChangeLog shows, for each versioncode, the release of this file
+    in place of the master's). Releases missing here show in English.
+-->
+<changelog>
+    <release version="24.0-imagina" versioncode="3301" date="2026-11-13">
+        <change>Modificato: La cartella in cui il filtro di posta di Imagina trattiene la nuova posta finché non l’ha controllata, «Z Quarantine», non viene più mostrata, sincronizzata né notificata</change>
+    </release>
+</changelog>

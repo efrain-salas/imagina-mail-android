@@ -6,7 +6,8 @@ import kotlin.test.Test
 
 /**
  * Every text of Imagina Mail uses the quotation marks of its language: «…» in Spanish, Italian and Portuguese, “…” in
- * English, „…“ in German and « … » in French, with a narrow no-break space (U+202F) inside the guillemets.
+ * English, „…“ in German and « … » in French, with a narrow no-break space (U+202F) inside the guillemets. A « › »
+ * with a space on each side, between two words, is the path to a setting («Ajustes › Firma»), as in IMAGINA.md.
  */
 class ImaginaQuotationMarksTest {
     @Test
@@ -19,7 +20,9 @@ class ImaginaQuotationMarksTest {
         assertThat(problems).isEmpty()
     }
 
-    private fun problemOf(text: String, marks: Marks): String? {
+    private fun problemOf(original: String, marks: Marks): String? {
+        // « › » between two words is the path to a setting («Ajustes › Firma»), not a quotation mark
+        val text = original.replace(PATH_SEPARATOR, " ")
         val found = text.filter { it in ALL_MARKS }
         val allowed = setOf(marks.open, marks.close)
         return when {
@@ -49,6 +52,7 @@ class ImaginaQuotationMarksTest {
     private companion object {
         /** Every double quotation mark a text could use, the straight one included. */
         const val ALL_MARKS = "\"«»‹›“”„‟"
+        val PATH_SEPARATOR = Regex("(?<=\\S) › (?=\\S)")
         const val NARROW_NO_BREAK_SPACE = ' '
 
         val GUILLEMETS = Marks('«', '»')

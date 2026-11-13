@@ -6,6 +6,9 @@
     here with the new versioncode: ImaginaVersionTest fails while the current versionCode has no release.
 -->
 <changelog>
+    <release version="24.0-imagina" versioncode="3301" date="2026-11-13">
+        <change>Changed: The folder where Imagina's mail filter holds new mail until it has checked it, “Z Quarantine”, is no longer shown, synced or notified</change>
+    </release>
     <release version="24.0-imagina" versioncode="3300" date="2026-10-13">
         <change>New: Imagina Mail, a version of Thunderbird for Android 24.0 modified by Imagina (it is not the official app)</change>
         <change>New: Sign in with Imagina, and your mailboxes set themselves up: no server, address or password to type</change>

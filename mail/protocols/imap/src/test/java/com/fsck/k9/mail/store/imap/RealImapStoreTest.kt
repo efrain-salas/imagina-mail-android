@@ -192,6 +192,26 @@ class RealImapStoreTest {
     }
 
     @Test
+    fun `getFolders() should leave out hidden folders`() {
+        val imapStore = createTestImapStore(hiddenFolderServerIds = setOf("Z Quarantine", "im-espera"))
+        val imapConnection = createMockConnection().stub {
+            on { executeSimpleCommand("""LIST "" "*"""") } doReturn listOf(
+                createImapResponse("""* LIST (\HasNoChildren) "." "INBOX""""),
+                createImapResponse("""* LIST (\HasNoChildren) "." "Z Quarantine""""),
+                createImapResponse("""* LIST (\HasNoChildren) "." "im-espera""""),
+                createImapResponse("""* LIST (\HasNoChildren) "." "Folder.Z Quarantine""""),
+                createImapResponse("""* LIST (\HasNoChildren) "." "z quarantine""""),
+                createImapResponse("6 OK Success"),
+            )
+        }
+        imapStore.enqueueImapConnection(imapConnection)
+
+        val folders = imapStore.getFolders()
+
+        assertThat(folders.map { it.serverId }).containsExactly("INBOX", "Folder.Z Quarantine", "z quarantine")
+    }
+
+    @Test
     fun `getFolders() with subscribedFoldersOnly = true should only return existing subscribed folders`() {
         val imapStore = createTestImapStore(isSubscribedFoldersOnly = true)
         val imapConnection = createMockConnection().stub {
@@ -447,10 +467,11 @@ class RealImapStoreTest {
 
     private fun createTestImapStore(
         isSubscribedFoldersOnly: Boolean = false,
+        hiddenFolderServerIds: Set<String> = emptySet(),
     ): TestImapStore {
         return TestImapStore(
             serverSettings = createServerSettings(),
-            config = createImapStoreConfig(isSubscribedFoldersOnly),
+            config = createImapStoreConfig(isSubscribedFoldersOnly, hiddenFolderServerIds),
             trustedSocketFactory = mock(),
             oauth2TokenProvider = null,
         )
@@ -458,12 +479,14 @@ class RealImapStoreTest {
 
     private fun createImapStoreConfig(
         isSubscribedFoldersOnly: Boolean,
+        hiddenFolderServerIds: Set<String>,
     ): ImapStoreConfig {
         return object : ImapStoreConfig {
             override val logLabel: String = "irrelevant"
             override fun isSubscribedFoldersOnly(): Boolean = isSubscribedFoldersOnly
             override fun isExpungeImmediately(): Boolean = true
             override fun clientInfo() = ImapClientInfo(appName = "irrelevant", appVersion = "irrelevant")
+            override fun hiddenFolderServerIds(): Set<String> = hiddenFolderServerIds
         }
     }
 

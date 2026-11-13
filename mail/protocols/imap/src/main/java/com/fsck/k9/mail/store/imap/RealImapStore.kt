@@ -98,12 +98,14 @@ internal open class RealImapStore(
 
         return try {
             val folders = listFolders(connection, false)
-            if (!config.isSubscribedFoldersOnly()) {
-                return folders
+            val listedFolders = if (!config.isSubscribedFoldersOnly()) {
+                folders
+            } else {
+                val subscribedFolders = listFolders(connection, true)
+                limitToSubscribedFolders(folders, subscribedFolders)
             }
 
-            val subscribedFolders = listFolders(connection, true)
-            limitToSubscribedFolders(folders, subscribedFolders)
+            withoutHiddenFolders(listedFolders)
         } catch (e: AuthenticationFailedException) {
             connection.close()
             throw e
@@ -116,6 +118,15 @@ internal open class RealImapStore(
         } finally {
             releaseConnection(connection)
         }
+    }
+
+    private fun withoutHiddenFolders(folders: List<FolderListItem>): List<FolderListItem> {
+        val hiddenFolderServerIds = config.hiddenFolderServerIds()
+        if (hiddenFolderServerIds.isEmpty()) {
+            return folders
+        }
+
+        return folders.filter { it.serverId !in hiddenFolderServerIds }
     }
 
     private fun limitToSubscribedFolders(

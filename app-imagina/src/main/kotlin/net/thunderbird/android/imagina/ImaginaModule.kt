@@ -26,6 +26,21 @@ val imaginaModule = module {
     // a name that resolves instead of Thunderbird's ehlo.thunderbird.net (the backend factories read it, IMAGINA.md)
     single(named("SmtpHelloName")) { BuildConfig.IMAGINA_SMTP_HELLO_NAME }
 
+    // The mail filter's hold folder is never listed, synced, pushed or notified (the IMAP backend factory reads the
+    // set, IMAGINA.md), and a copy synced by an older version is removed on start
+    single(named("HiddenImapFolders")) { ImaginaHoldFolders.parse(BuildConfig.IMAGINA_HOLD_FOLDERS) }
+    single {
+        ImaginaHoldFolderCleanup(
+            accounts = ThunderbirdImaginaHoldFolderAccounts(
+                preferences = get(),
+                folderRepository = get(),
+                messagingController = get(),
+            ),
+            holdFolders = get(named("HiddenImapFolders")),
+            logger = get(),
+        )
+    }
+
     // Link with Imagina's devices API
     single<ImaginaDeviceStore> { SharedPreferencesImaginaDeviceStore(context = androidContext()) }
     single<ImaginaDevicesApi> { HttpImaginaDevicesApi() }
@@ -61,6 +76,7 @@ val imaginaModule = module {
             scheduler = get(),
             push = get(),
             preferences = get(),
+            holdFolders = get(),
         )
     }
 

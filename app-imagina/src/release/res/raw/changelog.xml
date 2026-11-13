@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    No translation: English shows changelog_master.xml as it is. The translations are the changelog.xml files of
+    raw-es, raw-de, raw-fr, raw-it and raw-pt-rPT (this empty base keeps lint's MissingDefaultResource check happy).
+-->
+<changelog />

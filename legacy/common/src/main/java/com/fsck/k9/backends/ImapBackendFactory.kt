@@ -37,6 +37,7 @@ class DefaultImapBackendFactory(
     private val clientInfoAppName: String,
     private val clientInfoAppVersion: String,
     private val smtpHelloName: String = SMTP_HELLO_NAME,
+    private val hiddenFolderServerIds: Set<String> = emptySet(),
 ) : ImapBackendFactory {
     override fun createBackend(accountId: AccountId): Backend {
         val account = accountManager.getAccount(accountId.toString()) ?: error("Account not found: $accountId")
@@ -86,6 +87,8 @@ class DefaultImapBackendFactory(
             override fun isExpungeImmediately() = account.expungePolicy == Expunge.EXPUNGE_IMMEDIATELY
 
             override fun clientInfo() = ImapClientInfo(appName = clientInfoAppName, appVersion = clientInfoAppVersion)
+
+            override fun hiddenFolderServerIds() = hiddenFolderServerIds
         }
     }
 
